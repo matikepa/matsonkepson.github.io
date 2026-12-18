@@ -50,11 +50,12 @@ install is needed.
 - `make format` runs a **staged-only** gitleaks check via pre-commit, blocking
   any commit that introduces a new secret.
 - `make gitleaks` runs a **full-history** scan, using
-  [`.gitleaks.toml`](.gitleaks.toml) for rules/allowlists and
-  [`.gitleaks-baseline.json`](.gitleaks-baseline.json) to suppress already-known
+  [`.gitleaks.toml`](.gitleaks.toml) for rules/allowlists and a local
+  `.gitleaks-baseline.json` (gitignored) to suppress already-known
   historical findings.
 - After rotating or removing a known leak, regenerate the baseline with
-  `make gitleaks-baseline` and commit the updated file.
+  `make gitleaks-baseline`. The file is machine-local, so re-run this on
+  each machine where you scan the history.
 
 ## License
 

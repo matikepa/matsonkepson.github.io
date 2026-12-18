@@ -84,8 +84,6 @@ app:
   noFavicon: false
   svgFavicon: 'assets/favicon.svg'
   themeColor: '#ffffff'
-  iconColor: '#5bbad5'
-  tileColor: '#da532c'
 
 ############################
 ## Search
@@ -93,7 +91,8 @@ app:
 
 search:
   enable: true
-  type: lunr
+  # "lunr" was removed in LoveIt v0.4.3; Fuse.js is used with the same index.json
+  type: fuse
   contentLength: 4000
   placeholder: 'Search...'
   maxResultLength: 10

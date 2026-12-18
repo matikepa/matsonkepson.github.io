@@ -12,11 +12,11 @@ repos:
       - id: detect-private-key
 
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.1
+    rev: v8.30.0
     hooks:
       - id: gitleaks
         name: gitleaks (staged)
-        entry: gitleaks git --pre-commit --redact --staged --verbose --config=.gitleaks.toml
+        entry: gitleaks protect --staged --redact --verbose --config=.gitleaks.toml
         language: system
         pass_filenames: false
 
