@@ -40,6 +40,7 @@ new-post: ## Create a new blog post (interactive)
 .PHONY: clean
 clean: ## Clean all Hugo artifacts, cache, and virtual environment
 	@echo "🧹 Cleaning Hugo build artifacts..."
+	chmod -R u+w $(HUGO_CACHE_DIR) 2>/dev/null || true
 	rm -rf $(HUGO_CACHE_DIR)
 	rm -rf $(PUBLIC_DIR)
 	rm -rf $(RESOURCES_DIR)
@@ -137,6 +138,9 @@ format: ## Run pre-commit hooks (install if needed)
 # suppress already-known historical findings (e.g. public publishable keys).
 GITLEAKS_CONFIG = .gitleaks.toml
 GITLEAKS_BASELINE = .gitleaks-baseline.json
+# The baseline is gitignored (machine-local), so only pass it when the file
+# exists; gitleaks logs an error if asked to load a missing baseline.
+GITLEAKS_BASELINE_ARGS = $(if $(wildcard $(GITLEAKS_BASELINE)),--baseline-path=$(GITLEAKS_BASELINE),)
 
 .PHONY: gitleaks
 gitleaks: ## Scan full git history for secrets (uses baseline)
@@ -150,17 +154,17 @@ gitleaks: ## Scan full git history for secrets (uses baseline)
 		exit 1; \
 	fi
 	@echo "🛡️  Running gitleaks full-history scan..."
-	@. $(VENV_ACTIVATE) && gitleaks git --redact --verbose \
+	@. $(VENV_ACTIVATE) && gitleaks detect --redact --verbose \
 		--config=$(GITLEAKS_CONFIG) \
-		--baseline-path=$(GITLEAKS_BASELINE) \
+		$(GITLEAKS_BASELINE_ARGS) \
 		|| { echo "❌ gitleaks found new leaks (not in baseline). Rotate the secret and re-run."; exit 1; }
 	@echo "✅ gitleaks scan passed: no new leaks found."
 
 .PHONY: gitleaks-baseline
 gitleaks-baseline: ## Regenerate the gitleaks baseline (run after rotating/removing known leaks)
 	@echo "🔄 Regenerating gitleaks baseline..."
-	@. $(VENV_ACTIVATE) && gitleaks git --redact \
+	@. $(VENV_ACTIVATE) && gitleaks detect --redact \
 		--config=$(GITLEAKS_CONFIG) \
 		--report-format json \
 		--report-path $(GITLEAKS_BASELINE)
-	@echo "✅ Baseline written to $(GITLEAKS_BASELINE). Commit it to suppress these findings."
+	@echo "✅ Baseline written to $(GITLEAKS_BASELINE) (gitignored; stays on this machine)."
