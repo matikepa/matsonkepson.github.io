@@ -1,6 +1,6 @@
 cfgv==3.5.0
 filelock==4.5.0
-distlib==0.4.4
+distlib==0.4.5
 hugo==0.163.3
 identify==2.6.19
 nodeenv==1.12.0
